@@ -12,9 +12,14 @@ export const rateSchema = z.object({
   version: z.string().min(1), source: z.string(),
   effectiveFrom: z.iso.datetime({ offset: true }),
   calendarThrough: z.iso.date(), holidays: z.array(z.iso.date()),
+  uncertainHolidays: z.array(z.iso.date()).optional(),
   providerModes: providerModeSchema.optional(),
   prices: z.array(priceRowSchema).min(1),
 }).strict().superRefine((value, ctx) => {
+  for (const date of value.uncertainHolidays ?? []) {
+    if (value.holidays.includes(date)) ctx.addIssue({ code: 'custom', message: `Holiday classification overlaps: ${date}` });
+    if (date > value.calendarThrough) ctx.addIssue({ code: 'custom', message: `Uncertain holiday outside calendar: ${date}` });
+  }
   const seen = new Set();
   for (const row of value.prices) for (const model of row.models) {
     const key = JSON.stringify([row.provider, model]);
@@ -59,8 +64,13 @@ export function resolvePrice(catalog, route, time) {
   if (row.peak && date > snapshot.rates.calendarThrough) return { issue: 'calendar-expired' };
   const hour = local.getUTCHours();
   const weekday = local.getUTCDay() > 0 && local.getUTCDay() < 6;
-  const peak = row.peak && weekday && !snapshot.rates.holidays.includes(date)
-    && ((hour >= 9 && hour < 12) || (hour >= 14 && hour < 18));
+  const peakWindow = weekday && ((hour >= 9 && hour < 12) || (hour >= 14 && hour < 18));
+  // Both interpretations agree on off-peak hours. Do not choose a tariff when
+  // a compensatory weekday's classification has not been verified.
+  if (row.peak && peakWindow && snapshot.rates.uncertainHolidays?.includes(date)) {
+    return { issue: 'calendar-uncertain' };
+  }
+  const peak = row.peak && peakWindow && !snapshot.rates.holidays.includes(date);
   return { currency: row.currency, rates: peak ? row.peak : row.offPeak,
     period: row.peak ? (peak ? 'peak' : 'offPeak') : 'flat', version: snapshot.rates.version, snapshotId: snapshot.id,
     source: row.source ?? snapshot.rates.source };

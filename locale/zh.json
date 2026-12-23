@@ -27,6 +27,7 @@
   "usage-unavailable": "用量缺失或不完整",
   "price-unavailable": "缺少适用价格",
   "calendar-expired": "峰谷日历需要更新",
+  "calendar-uncertain": "节假日调休计价规则未核实",
   "waiting": "费用统计正在加载",
   "unknown": "未知",
   "sessionPartial": "累计中有未能计价的调用。",

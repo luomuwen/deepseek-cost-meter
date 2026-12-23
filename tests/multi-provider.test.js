@@ -12,11 +12,11 @@ const rates = rateSchema.parse(JSON.parse(readFileSync(new URL('../rates.json', 
 const time = Date.parse('2026-11-01T06:00:00Z');
 const catalog = [{ id: 'new', startsAt: Date.parse(rates.effectiveFrom), rates }];
 const full = { inputTokens: 1000, cacheReadTokens: 2000, cacheWriteTokens: 0, outputTokens: 100, totalTokens: 3100 };
-function replay(calls, { catalog: history = catalog, inherited = 0 } = {}) {
+function replay(calls, { catalog: history = catalog, inherited = 0, at = time } = {}) {
   const p = createProjection(history, 3);
   let seq = 0;
   let state = p.init({}, inherited);
-  const event = (type, data) => { state = p.apply(state, { type, data, seq: seq++, time }); };
+  const event = (type, data) => { state = p.apply(state, { type, data, seq: seq++, time: at }); };
   event('turn/start', { turn: 1 });
   calls.forEach(({ provider, model = 'unknown-model', usage = full }, i) => {
     const step = i + 1;
@@ -135,4 +135,15 @@ test('MiniMax flat-price model is available without enabling a model provider', 
   const view = replay([{ provider: 'minimax-cn', model: 'MiniMax-M3.1-Flash' }]);
   assert.equal(view.totals.CNY, '1600000000');
   assert.equal(view.unknown, 0);
+});
+
+test('uncertain holiday peak displays a localized reason and usage without a zero bill', () => {
+  const view = replay([{ provider: 'deepseek-account', model: 'deepseek-flash' }],
+    { at: Date.parse('2027-02-09T10:00:00+08:00') });
+  assert.deepEqual(view.totals, {});
+  assert.equal(view.unknown, 1);
+  assert.equal(view.turns[1].lines[0].usage.input, 1000);
+  assert.match(render(view, 'zh'), /节假日调休计价规则未核实/);
+  assert.match(render(view, 'en'), /Holiday adjustment pricing unverified/);
+  assert.doesNotMatch(render(view, 'zh'), /CNY 0\.000000/);
 });

@@ -27,6 +27,7 @@
   "usage-unavailable": "Usage missing or incomplete",
   "price-unavailable": "No applicable price",
   "calendar-expired": "Peak calendar needs updating",
+  "calendar-uncertain": "Holiday adjustment pricing unverified",
   "waiting": "Loading cost estimate",
   "unknown": "Unknown",
   "sessionPartial": "Some calls are missing from this subtotal.",
