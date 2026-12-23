@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.2 — 2026-12-23
+
+- Extend the bounded DeepSeek peak calendar through 2027 without changing tariff amounts or backdating existing snapshots.
+- Keep disputed compensatory weekdays unpriced during otherwise-peak windows, with localized explanations and preserved usage.
+- Add year-rollover, holiday, tariff-boundary, history replay and activation regression coverage.
+
 ## 0.4.1 — 2026-11-18
 
 - Fix false sign-in prompts after upgrading Harness: accept both legacy account views and the new `snapshot` / `credentials-changed` event envelope.

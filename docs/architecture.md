@@ -23,7 +23,7 @@ Usage display is independent of monetary settlement. Incomplete or inconsistent 
 
 ## Price history
 
-The initial catalog entry starts at the configured `effectiveFrom`; subsequent changes start when loaded. A new catalog also respects its own `effectiveFrom`, so a future tariff is unavailable until that date. Catalog selection uses attempt-start time; peak windows use UTC+8, weekdays and configured holiday dates. The calendar is deliberately bounded. Explicit provider rows override official-route aliases.
+The initial catalog entry starts at the configured `effectiveFrom`; subsequent changes start when loaded. A new catalog also respects its own `effectiveFrom`, so a future tariff is unavailable until that date. Catalog selection uses attempt-start time; peak windows use UTC+8, weekdays and configured holiday dates. The calendar is deliberately bounded. Optional `uncertainHolidays` dates are unpriced in ordinary peak windows only; known off-peak windows and flat/subscription routes are unaffected. Missing fields in old catalogs preserve the original semantics. Explicit provider rows override official-route aliases.
 
 Each model row may have a later effective date and its own source. Flat-price routes do not depend on the peak calendar. Projection v3 invalidates old computed checkpoints, while optional new fields keep existing stored price snapshots readable. Upgrades do not retroactively apply new provider modes or tariffs to calls covered by an older snapshot.
 

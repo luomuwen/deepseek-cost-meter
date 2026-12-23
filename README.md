@@ -13,6 +13,8 @@
 
 在每轮回复下方显示 **本轮模型费用约 CNY 0.012300 · 1 次调用**。点击展开模型、token、单价、峰谷时段及累计费用。支持正常完成、错误和中断轮次。
 
+**0.4.2 延长计价日历：** 2027 年峰谷价继续估算；官方未明确的调休工作日高峰窗口保留用量，费用标记未知。已有用户应在跨年前更新并重启。
+
 **0.4.1 修复新版 dsh 登录状态识别：** 兼容新版账号事件，解决已登录却提示“请先登录”的问题。
 
 **0.4.0 新增侧栏余额：** 在左侧栏底部、账号上方显示当前登录的 DeepSeek 官方账号余额。点击查看充值与赠送余额，支持手动刷新和每分钟自动刷新。无需填写 API Key。
@@ -99,7 +101,7 @@ macOS 桌面版若没有全局 `dsh`，使用 `/Applications/DeepSeek Harness.ap
 也可以从 [Releases](https://github.com/luomuwen/deepseek-cost-meter/releases) 下载 `.tgz` 安装包：
 
 ```sh
-dsh plugin --profile desktop add /absolute/path/deepseek-cost-meter-0.4.1.tgz
+dsh plugin --profile desktop add /absolute/path/deepseek-cost-meter-0.4.2.tgz
 ```
 
 运行 `npm pack` 可自行打包。运行依赖 zod 随包分发；React 由 Harness 提供。npm 包名为 `deepseek-cost-meter`，公开发布到 npm registry；市场展示名保持“DeepSeek Cost Meter（每轮费用）”。
@@ -136,7 +138,7 @@ dsh plugin --profile desktop add /absolute/path/deepseek-cost-meter-0.4.1.tgz
 
 ## DeepSeek 默认价格
 
-核验日期：2026-10-29；来源：[DeepSeek 官方人民币定价](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)。币种 CNY，单位元 / 百万 token。
+价格核验日期：2026-10-29（2026-12-23 复核模型峰谷价格未变）；来源：[DeepSeek 官方人民币定价](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/)。币种 CNY，单位元 / 百万 token。
 
 | 模型 | 时段 | 未缓存输入 | 缓存命中 | 输出 |
 |---|---|---:|---:|---:|
@@ -147,7 +149,7 @@ dsh plugin --profile desktop add /absolute/path/deepseek-cost-meter-0.4.1.tgz
 
 峰值窗口为北京时间周一至周五 09:00–12:00、14:00–18:00，周末和配置中的节假日除外。按 `step/start` / `llm/retry-started` 时间近似请求开始时间；跨边界请求仍属于估算。
 
-内置表只回算 **2026-10-29 00:00（北京时间）及以后**的记录。该日期前不猜测历史价。内置节假日日历覆盖到 2026-12-31，此覆盖区间内无中国法定节假日；进入 2027 年后会提示更新日历，避免套用未经核验的时段规则。
+内置表只回算 **2026-10-29 00:00（北京时间）及以后**的记录。该日期前不猜测历史价。内置节假日日历覆盖到 **2027-12-31**。2027 年法定假日本日按空闲价处理；调休周末仍为空闲时段。DeepSeek 官方未单独说明延长假期及补休工作日是否计入法定节假日，因此在这些日期（`uncertainHolidays`）的原高峰窗口显示“节假日调休计价规则未核实”，保留用量、不计入费用小计；其他时段仍按空闲价。进入 2028 年后提示更新日历。依据：[2027 年放假通知](https://chinajob.mohrss.gov.cn/h5/c/2026-11-09/635850.shtml)、[全国年节及纪念日放假办法](https://app.www.gov.cn/govdata/gov/202411/12/521605/article.html)。已有价格快照的用户需在跨年前加载更新，晚于跨年加载不会追溯填补估算缺口。
 
 `deepseek-v4-flash`、`deepseek-v4-flash-vision-exp` 按官方别名规则使用 Flash 价格。支持 Harness 官方路由 `deepseek-official`、登录账号路由 `deepseek-account`，以及 `deepseek`；前两者没有显式价格行时使用 `deepseek` 价格。账号路由也仅按公开 API 价格估算，不读取账户实际扣款。其他 provider 不自动套用官方价格，即使模型名称相同。
 

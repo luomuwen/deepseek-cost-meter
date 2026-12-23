@@ -114,7 +114,7 @@ test('peak boundaries, weekends, holidays and expired calendars', () => {
   assert.equal(period('2026-10-31T10:00:00+08:00'), 'offPeak');
   const holidayCatalog = [{ ...catalog[0], rates: { ...rates, holidays: ['2026-10-29'] } }];
   assert.equal(resolvePrice(holidayCatalog, source, time).period, 'offPeak');
-  assert.equal(resolvePrice(catalog, source, Date.parse('2027-01-04T10:00:00+08:00')).issue, 'calendar-expired');
+  assert.equal(resolvePrice(catalog, source, Date.parse('2028-01-04T10:00:00+08:00')).issue, 'calendar-expired');
 });
 test('incomplete, negative and inconsistent counters are never fabricated', () => {
   assert.equal(normalizeUsage({ inputTokens: 1, outputTokens: 2 }), null);

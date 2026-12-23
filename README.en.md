@@ -20,6 +20,8 @@ Estimated model cost CNY 0.012300 · 1 call
 
 The example uses the bundled peak rate for deepseek-v4-pro. Amounts are estimates based on recorded API usage and configured prices, not account billing records.
 
+**New in 0.4.2:** extends peak calendar coverage through 2027. Disputed holiday adjustments preserve usage but omit unverified estimates in peak windows. Upgrade and reload before the rollover.
+
 **Fixed in 0.4.1:** supports the new Harness account event envelope so signed-in users no longer see a false sign-in prompt.
 
 **New in 0.4.0:** an account-balance control above the sidebar account menu reads the signed-in official DeepSeek account through Harness. Click for top-up/bonus wallets and the last update time. Refreshes every minute while visible, with manual refresh, stale-data labels and account-change protection. No additional API key is required. API-key-only users need an account sign-in; other providers are not covered. Balances remain in memory and are separate from estimated session costs.
@@ -112,7 +114,7 @@ Escape, the close button or an outside click dismisses the dialog. Switching ses
 
 ## Prices and configuration
 
-The bundled CNY tariff was checked on **2026-10-29** against [DeepSeek's official pricing](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/). It applies from that date; earlier prices are unknown. Peak-calendar coverage ends on **2026-12-31**. Expired calendars are marked unavailable instead of silently using stale rules.
+The bundled CNY tariff was checked on **2026-10-29** against [DeepSeek's official pricing](https://api-docs.deepseek.com/zh-cn/quick_start/pricing/). The published model tariffs were rechecked on 2026-12-23 without a change. It applies from the original effective date; earlier prices are unknown. Peak-calendar coverage ends on **2027-12-31**. Statutory holiday dates and weekends (including makeup workdays) are off-peak. DeepSeek does not explicitly classify additional vacation or compensatory weekdays. The optional `uncertainHolidays` dates remain unpriced in otherwise-peak windows, preserving token usage; other hours are off-peak. Sources: [2027 holiday notice](https://chinajob.mohrss.gov.cn/h5/c/2026-11-09/635850.shtml) and [statutory holiday decree](https://app.www.gov.cn/govdata/gov/202411/12/521605/article.html). Expired calendars are marked unavailable. Existing profiles must load the new snapshot before rollover to avoid a gap; a late activation is not backdated.
 
 Prices are per million tokens. Official `deepseek`, `deepseek-official` and `deepseek-account` routes are supported. Unrecognized providers do not inherit official prices. Cache-write prices are route-specific: unknown prices remain unknown. Kimi K3 cache-write TTL tiers are not available in Harness's normalized usage, so those charges are excluded and explicitly marked incomplete. Peak requests are approximated using the step/retry start timestamp in UTC+8.
 
